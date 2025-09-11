@@ -112,3 +112,60 @@ var attacks = {
 	af_ag2: af_ag2,
 
 };
+
+// 攻撃終了時にUIボタンを表示する関数
+function showActionUI(onSelect) {
+    // UIボタン生成
+    const actions = ["こうげき", "しらべる", "アイテム", "にげる"];
+    const uiContainer = document.createElement("div");
+    uiContainer.id = "action-ui";
+    uiContainer.style.position = "absolute";
+    uiContainer.style.left = "50%";
+    uiContainer.style.top = "80%";
+    uiContainer.style.transform = "translate(-50%, 0)";
+    uiContainer.style.zIndex = 1000;
+    actions.forEach(action => {
+        const btn = document.createElement("button");
+        btn.textContent = action;
+        btn.style.margin = "0 10px";
+        btn.onclick = () => {
+            document.body.removeChild(uiContainer);
+            onSelect(action);
+        };
+        uiContainer.appendChild(btn);
+    });
+    document.body.appendChild(uiContainer);
+}
+
+// 攻撃パターン管理用
+let currentAttackIndex = 0;
+let attackKeys = Object.keys(attacks);
+
+function startAttackSequence() {
+    currentAttackIndex = 0;
+    runAttackPattern();
+}
+
+function runAttackPattern() {
+    const key = attackKeys[currentAttackIndex];
+    if (!key) return;
+    // 攻撃パターン開始
+    if (typeof attacks[key] === "function") {
+        attacks[key](onAttackEnd);
+    } else {
+        // データ型の場合は何もしない
+        onAttackEnd();
+    }
+}
+
+function onAttackEnd() {
+    // 攻撃終了時にUI表示
+    showActionUI((selected) => {
+        // ボタンが押されたら次の攻撃へ
+        currentAttackIndex++;
+        runAttackPattern();
+    });
+}
+
+// ゲーム開始時に呼び出す例
+// startAttackSequence();
