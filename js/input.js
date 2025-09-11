@@ -61,9 +61,9 @@ function onKeyUp(e) {
 		handleKeyInput("right", "up");
 	} else if (e.keyCode == 40 || e.keyCode == 75 || e.keyCode == 83) {  // down
 		handleKeyInput("down", "up");
-	} else if (e.keyCode == 88) {  // X = B
+	} else if (e.keyCode == 88 || e.keyCode == 16) {  // X = B
 		handleKeyInput("B", "up");
-	} else if (e.keyCode == 90) {  // Z = A
+	} else if (e.keyCode == 90 || e.keyCode == 13) {  // Z = A
 		handleKeyInput("A", "up");
 	}
 }
