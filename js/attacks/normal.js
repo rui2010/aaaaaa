@@ -378,3 +378,52 @@ var ag18 = {
 	],
 	next_sets: ["sp2"],
 };
+
+// 攻撃終了時にUIボタンを表示する関数
+function showBattleOptions(onSelect) {
+    const old = document.getElementById('battle-options');
+    if (old) old.remove();
+    const container = document.createElement('div');
+    container.id = 'battle-options';
+    container.style.position = 'absolute';
+    container.style.left = '50%';
+    container.style.top = '70%';
+    container.style.transform = 'translate(-50%, 0)';
+    container.style.zIndex = 1000;
+    const options = [
+        { label: 'こうげき', value: 'attack' },
+        { label: 'しらべる', value: 'check' },
+        { label: 'アイテム', value: 'item' },
+        { label: 'にげる', value: 'run' }
+    ];
+    options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt.label;
+        btn.style.margin = '0 10px';
+        btn.onclick = () => {
+            container.remove();
+            onSelect(opt.value);
+        };
+        container.appendChild(btn);
+    });
+    document.body.appendChild(container);
+}
+
+// 攻撃進行管理
+function startAttackSequence(attackSetName) {
+    const attackSet = window[attackSetName];
+    if (!attackSet) return;
+    // 攻撃パターンの処理（ここは既存の攻撃処理に合わせてください）
+    // 攻撃終了時に showBattleOptions を呼ぶ
+    setTimeout(() => {
+        showBattleOptions(selected => {
+            // 選択後、次の攻撃へ
+            if (attackSet.next_sets && attackSet.next_sets.length > 0) {
+                startAttackSequence(attackSet.next_sets[0]);
+            }
+        });
+    }, attackSet.next_time * 1000);
+}
+
+// ゲーム開始時に呼び出す例
+// startAttackSequence('ag1');
