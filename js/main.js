@@ -32,6 +32,35 @@ function stop_game() {
 
 }
 
+var actionUIVisible = false;
+
+// 攻撃パターン切り替え時に呼び出す
+function showActionUI() {
+	actionUIVisible = true;
+	// UI表示処理（例: DOMでボタンを表示）
+	const ui = document.getElementById('action-ui');
+	if (ui) ui.style.display = 'block';
+}
+
+function hideActionUI() {
+	actionUIVisible = false;
+	const ui = document.getElementById('action-ui');
+	if (ui) ui.style.display = 'none';
+}
+
+// UIボタン押下時のコールバック
+function onActionSelected(action) {
+	hideActionUI();
+	// 次の攻撃パターンへ
+	nextAttackPattern(action);
+}
+
+function nextAttackPattern(action) {
+	// action: "attack", "check", "item", "run"
+	// ここで次の攻撃パターン処理を実装
+	if (gamestate) gamestate.nextPattern(action);
+}
+
 // main game loop
 function update() {
 
@@ -43,6 +72,11 @@ function update() {
 	update_time = current_time;
 
 	scene.update(delta_ms);
+
+	// 攻撃パターン切り替えタイミングでUI表示
+	if (scene.shouldShowActionUI && !actionUIVisible) {
+		showActionUI();
+	}
 
 	render();
 
@@ -56,4 +90,12 @@ window.onload = function() {
 	setup_rendering();
 	start_preload();
 
+	// UIボタンのイベントリスナー設定
+	const actions = ["attack", "check", "item", "run"];
+	actions.forEach(action => {
+		const btn = document.getElementById(`action-${action}`);
+		if (btn) {
+			btn.onclick = () => onActionSelected(action);
+		}
+	});
 }
